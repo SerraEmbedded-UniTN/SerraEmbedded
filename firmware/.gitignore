@@ -18,6 +18,7 @@ sdkconfig.ci
 !.vscode/extensions.json
 .cache/
 compile_commands.json
+.clangd
 
 # --- Debug, log and dump files ---
 *.log
