@@ -5,10 +5,10 @@
  * task lives in its own component under components/ with its own CMakeLists.txt.
  *
  * Task layout:
- *   sensor  -> core 0, priority 4, 3072 B : producer
- *   worker  -> core 1, priority 3, 3584 B : consumer
- *   led     -> core 1, priority 2, 2048 B : blink
- *   monitor -> core 0, priority 1, 4096 B : health report
+ *   sensor  -> core 0, priority 4, 3072 B : task that runs all the sensors
+ *   worker  -> core 1, priority 3, 3584 B : consumer (dummy task)
+ *   led     -> core 1, priority 2, 2048 B : blink (dummy task)
+ *   monitor -> core 0, priority 1, 4096 B : health report (dummy task)
  *
  * When app_main() returns, the system deletes the main task.  The four worker
  * tasks are infinite loops, so the application keeps running.
@@ -29,16 +29,16 @@
 #include "app_log.h"
 #include "led_task.h"
 #include "monitor_task.h"
-#include "sensor_task.h"
+#include "sensors_task.h"
 #include "worker_task.h"
 
 static const char *TAG = "main";
 
 app_task_desc_t g_app_tasks[APP_TASK_COUNT] = {
-    {SENSOR_TASK_NAME,  sensor_task,  SENSOR_TASK_STACK,  SENSOR_TASK_PRIO,  SENSOR_TASK_CORE,  NULL},
     {WORKER_TASK_NAME,  worker_task,  WORKER_TASK_STACK,  WORKER_TASK_PRIO,  WORKER_TASK_CORE,  NULL},
     {LED_TASK_NAME,     led_task,     LED_TASK_STACK,     LED_TASK_PRIO,     LED_TASK_CORE,     NULL},
     {MONITOR_TASK_NAME, monitor_task, MONITOR_TASK_STACK, MONITOR_TASK_PRIO, MONITOR_TASK_CORE, NULL},
+    {SENSORS_TASK_NAME, sensors_task, SENSORS_TASK_STACK, SENSORS_TASK_PRIO, SENSORS_TASK_CORE, NULL},
 };
 
 void app_main(void)
