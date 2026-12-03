@@ -1,0 +1,2 @@
+# Readable log output for the demo.
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
