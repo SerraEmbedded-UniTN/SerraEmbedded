@@ -1,0 +1,40 @@
+# Set automatic recognition of text files and forces the end of line as LF (Linux style)
+* text=auto eol=lf
+
+# C/C++ source files and ESP-IDF configuration
+*.c text eol=lf
+*.h text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.txt text eol=lf
+*.cmake text eol=lf
+*.csv text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.lock text eol=lf
+Kconfig* text eol=lf
+sdkconfig.defaults* text eol=lf
+
+# frontend and docs files
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.svg text eol=lf
+*.md text eol=lf
+
+# Script: LF for Linux/macOS, CRLF only for Windows scripts
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary Files: prevents Git from braking them
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.bin binary
+*.elf binary
+*.pdf binary

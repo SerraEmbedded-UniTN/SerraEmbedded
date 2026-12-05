@@ -1,0 +1,33 @@
+# --- ESP-IDF: build and downloaded dependencies ---
+build/
+managed_components/
+
+# --- ESP-IDF: locali auto-generated configurations ---
+# (Committing ONLY sdkconfig.defaults)
+sdkconfig
+sdkconfig.old
+sdkconfig.ci
+
+# --- local credentials (es. SSID and Wi-Fi password) ---
+*secrets*.h
+*.local.h
+.env
+
+# --- VS Code / Editor (ignores everything except extensions.json) ---
+.vscode/*
+!.vscode/extensions.json
+.cache/
+compile_commands.json
+.clangd
+
+# --- Debug, log and dump files ---
+*.log
+*.map
+coredump*
+
+# --- Temporary system files (Windows / macOS / Linux) ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
