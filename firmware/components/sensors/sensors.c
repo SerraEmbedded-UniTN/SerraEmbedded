@@ -24,6 +24,15 @@ esp_err_t sensors_init(void)
     const hc_sr04_config_t ultrasonic = {
         .trig_pin = (gpio_num_t)PIN_HCSR04_TRIG,
         .echo_pin = (gpio_num_t)PIN_HCSR04_ECHO,
+
+        /* Calibration values.  Change these (or the HC_SR04_DEFAULT_*
+         * macros in hc_sr04.h) to tune the deployed sensor. */
+        .timeout_us = HC_SR04_DEFAULT_TIMEOUT_US,
+        .trigger_pulse_us = HC_SR04_DEFAULT_TRIGGER_PULSE_US,
+        .min_distance_cm = HC_SR04_DEFAULT_MIN_DISTANCE_CM,
+        .max_distance_cm = HC_SR04_DEFAULT_MAX_DISTANCE_CM,
+        .offset_cm = HC_SR04_DEFAULT_OFFSET_CM,
+        .samples = HC_SR04_DEFAULT_SAMPLES,
     };
 
     esp_err_t err = hc_sr04_init(&ultrasonic);
