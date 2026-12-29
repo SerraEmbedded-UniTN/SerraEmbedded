@@ -4,8 +4,8 @@
  * Blocking, polling implementation of the HC-SR04 driver.  It is meant to be
  * called from a task with a period of at least ~60 ms between measurements.
  *
- * The configuration is copied into a singleton at init time, so every
- * measurement uses the same calibrated range, offset and filter settings.
+ * The configuration is copied at init time, so every measurement uses the
+ * same calibrated range, offset and filter settings.
  */
 
 #include "hc_sr04.h"
@@ -16,29 +16,14 @@
 #include "freertos/task.h"
 
 #include "esp_log.h"
+#include "esp_rom_sys.h"
 #include "esp_timer.h"
 
 #define HC_SR04_SOUND_CM_PER_US   (1.0f / 58.0f)
 
 static const char *TAG = "hc_sr04";
 
-static struct {
-    bool initialised;
-    hc_sr04_config_t cfg;
-} s_hc_sr04;
-
-/* Busy-wait for the given number of microseconds.
- *
- * The HC-SR04 needs a very short trigger pulse, which is far below the
- * scheduler tick (10 ms at 100 Hz), so vTaskDelay() cannot be used here. */
-static void delay_us(uint32_t us)
-{
-    int64_t start = esp_timer_get_time();
-
-    while (esp_timer_get_time() - start < (int64_t)us) {
-        /* busy wait: the trigger pulse is too short for vTaskDelay */
-    }
-}
+static hc_sr04_config_t s_cfg;
 
 /* Poll a GPIO until it reaches the requested level.
  *
@@ -93,7 +78,7 @@ static float median(float *values, uint8_t count)
  * The calibration offset is applied later, after any median filtering. */
 static esp_err_t read_raw_distance_cm(float *distance_cm)
 {
-    const hc_sr04_config_t *cfg = &s_hc_sr04.cfg;
+    const hc_sr04_config_t *cfg = &s_cfg;
 
     /* Make sure no previous echo is still active. */
     esp_err_t err = wait_for_level(cfg->echo_pin, 0, cfg->timeout_us, NULL);
@@ -103,7 +88,7 @@ static esp_err_t read_raw_distance_cm(float *distance_cm)
 
     /* Trigger pulse (datasheet: at least 10 us high). */
     gpio_set_level(cfg->trig_pin, 1);
-    delay_us(cfg->trigger_pulse_us);
+    esp_rom_delay_us(cfg->trigger_pulse_us);
     gpio_set_level(cfg->trig_pin, 0);
 
     int64_t rise_us;
@@ -141,16 +126,11 @@ static esp_err_t read_raw_distance_cm(float *distance_cm)
 }
 
 /* Configure the trigger as an output and the echo as a pulled-down input, then
- * store the pin numbers and calibration values for later measurements.  The
- * sensor is a singleton, so only one instance can be initialised at a time. */
+ * store the pin numbers and calibration values for later measurements. */
 esp_err_t hc_sr04_init(const hc_sr04_config_t *config)
 {
     if (config == NULL) {
         return ESP_ERR_INVALID_ARG;
-    }
-
-    if (s_hc_sr04.initialised) {
-        return ESP_ERR_INVALID_STATE;
     }
 
     if (config->trig_pin == config->echo_pin ||
@@ -194,24 +174,8 @@ esp_err_t hc_sr04_init(const hc_sr04_config_t *config)
         return err;
     }
 
-    s_hc_sr04.cfg = *config;
-    s_hc_sr04.initialised = true;
+    s_cfg = *config;
 
-    return ESP_OK;
-}
-
-/* Return both pins to their reset state and mark the driver uninitialised, so
- * hc_sr04_init() can be called again. */
-esp_err_t hc_sr04_deinit(void)
-{
-    if (!s_hc_sr04.initialised) {
-        return ESP_ERR_INVALID_STATE;
-    }
-
-    gpio_reset_pin(s_hc_sr04.cfg.trig_pin);
-    gpio_reset_pin(s_hc_sr04.cfg.echo_pin);
-
-    s_hc_sr04.initialised = false;
     return ESP_OK;
 }
 
@@ -228,12 +192,8 @@ esp_err_t hc_sr04_read_distance_cm(float *distance_cm)
         return ESP_ERR_INVALID_ARG;
     }
 
-    if (!s_hc_sr04.initialised) {
-        return ESP_ERR_INVALID_STATE;
-    }
-
     float samples[HC_SR04_MAX_SAMPLES];
-    uint8_t count = s_hc_sr04.cfg.samples;
+    uint8_t count = s_cfg.samples;
 
     for (uint8_t i = 0; i < count; i++) {
         /* The sensor needs time to settle between trigger pulses. */
@@ -248,7 +208,7 @@ esp_err_t hc_sr04_read_distance_cm(float *distance_cm)
     }
 
     float measured = (count == 1U) ? samples[0] : median(samples, count);
-    float calibrated = measured + s_hc_sr04.cfg.offset_cm;
+    float calibrated = measured + s_cfg.offset_cm;
 
     if (calibrated < 0.0f) {
         ESP_LOGW(TAG, "calibrated distance %.1f cm is negative", calibrated);
@@ -256,7 +216,7 @@ esp_err_t hc_sr04_read_distance_cm(float *distance_cm)
     }
 
     ESP_LOGD(TAG, "raw=%.1f offset=%.1f calibrated=%.1f cm",
-             measured, s_hc_sr04.cfg.offset_cm, calibrated);
+             measured, s_cfg.offset_cm, calibrated);
 
     *distance_cm = calibrated;
     return ESP_OK;

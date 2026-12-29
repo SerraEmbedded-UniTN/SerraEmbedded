@@ -29,7 +29,6 @@
 
 #pragma once
 
-#include <stdbool.h>
 #include <stdint.h>
 
 #include "driver/gpio.h"
@@ -79,8 +78,7 @@ typedef struct {
 } hc_sr04_config_t;
 
 /* Configure the TRIG output and the ECHO input, and store the calibration
- * values for later measurements.  Only one sensor is supported at a time; call
- * hc_sr04_deinit() before initialising another one.
+ * values for later measurements.  Call once before hc_sr04_read_distance_cm().
  *
  * Returns ESP_ERR_INVALID_ARG if a configuration value is outside its allowed
  * range (for example samples > HC_SR04_MAX_SAMPLES or max <= min). */
@@ -90,10 +88,6 @@ esp_err_t hc_sr04_init(const hc_sr04_config_t *config);
  * returns their median, applying the calibration offset afterwards.
  *
  * Returns ESP_OK and writes the distance in cm on success,
- * ESP_ERR_INVALID_STATE if not initialised,
  * ESP_ERR_TIMEOUT if no echo arrived,
  * or ESP_ERR_INVALID_RESPONSE if an echo width is out of range. */
 esp_err_t hc_sr04_read_distance_cm(float *distance_cm);
-
-/* Release the pins and forget the current configuration. */
-esp_err_t hc_sr04_deinit(void);
