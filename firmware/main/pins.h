@@ -55,6 +55,11 @@
 #define PIN_HCSR04_TRIG     21  // Ultrasonic Trigger (3.3V direct)
 #define PIN_HCSR04_ECHO     47  // Ultrasonic Echo (MUST use 1k/2k resistor divider 5V->3.3V)
 
+// --- Water Tank Geometry (temporary, to be measured) ---
+#define WATER_TANK_SENSOR_TO_BOTTOM_CM  28.0f  // Sensor face -> inside bottom of tank
+#define WATER_TANK_MAX_LEVEL_CM         20.0f  // Water height when full (<= sensor_to_bottom)
+#define WATER_TANK_FULL_VOLUME_CL       300.0f // Volume in centilitres when full (50 L)
+
 // --- 4-Channel MOSFET Board #1 (12V Inductive Loads - Use 1N4007 Flyback Diodes) ---
 #define PIN_PUMP_1          38  // MOSFET #1 CH1 - Water Pump #1 (12V)
 #define PIN_PUMP_2          39  // MOSFET #1 CH2 - Water Pump #2 (12V)
@@ -80,7 +85,7 @@
 #define PIN_SOIL_2          2   // ADC1_CH1
 #define PIN_SOIL_3          3   // ADC1_CH2 (Strapping pin - safe for analog sensor)
 
-const int NATIVE_SOIL_PINS[3] = { PIN_SOIL_1, PIN_SOIL_2, PIN_SOIL_3 };
+static const int NATIVE_SOIL_PINS[3] = { PIN_SOIL_1, PIN_SOIL_2, PIN_SOIL_3 };
 
 // Reserved I2C Bus for Future Expansion (ADS1115 #1 addr 0x48, ADS1115 #2 addr 0x49)
 #define PIN_EXPANSION_SDA   41
