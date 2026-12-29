@@ -1,8 +1,8 @@
 /*
  * sensors_task.c
  *
- * Runs the sensors component once per SENSORS_PERIOD_MS and prints the result.
- * Pinned to core 0.
+ * Runs the sensors component once per SENSORS_PERIOD_MS, publishing the
+ * readings to the shared snapshot and logging them.  Pinned to core 0.
  */
 
 #include "sensors_task.h"
@@ -19,9 +19,10 @@ static const char *TAG = "sensors";
 
 /* Entry point for the FreeRTOS task.
  *
- * Initialises the sensors component once, then loops forever: wait for the next
- * period, read all sensors, and log the result.  If initialisation fails there
- * is no point in continuing, so the task deletes itself. */
+ * Initialises the sensors component once, then loops forever: read all
+ * sensors (which publishes the shared snapshot), log the result, and wait for
+ * the next period.  If initialisation fails there is no point in continuing,
+ * so the task deletes itself. */
 void sensors_task(void *pvParameters)
 {
     (void)pvParameters;
@@ -41,15 +42,21 @@ void sensors_task(void *pvParameters)
     TickType_t last_wake = xTaskGetTickCount();
 
     while (true) {
-        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(SENSORS_PERIOD_MS));
-
-        sensors_data_t data;
-
-        err = sensors_read(&data);
-        if (err == ESP_OK) {
-            APP_LOGI(TAG, "distance=%.1f cm", data.distance_cm);
-        } else {
-            APP_LOGW(TAG, "distance read failed: %s", esp_err_to_name(err));
+        err = sensors_update();
+        if (err != ESP_OK) {
+            APP_LOGW(TAG, "sensor update failed: %s", esp_err_to_name(err));
         }
+
+        sensor_reading_t distance;
+        if (sensors_get_reading(SENSOR_ID_DISTANCE_CM, &distance) == ESP_OK) {
+            if (distance.valid) {
+                APP_LOGI(TAG, "distance=%.1f cm", distance.value);
+            } else {
+                APP_LOGW(TAG, "distance invalid: %s",
+                         esp_err_to_name(distance.last_error));
+            }
+        }
+
+        vTaskDelayUntil(&last_wake, pdMS_TO_TICKS(SENSORS_PERIOD_MS));
     }
 }

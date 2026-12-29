@@ -1,7 +1,7 @@
 idf_component_register(
     SRCS "sensors.c"
     INCLUDE_DIRS "include"
-    PRIV_REQUIRES app_common hc_sr04
+    PRIV_REQUIRES app_common hc_sr04 freertos esp_timer
 )
 
 # Board pin map lives next to main.c.  Only the headers are needed here.
